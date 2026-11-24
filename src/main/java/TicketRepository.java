@@ -6,9 +6,10 @@ import java.util.ArrayList;
 
 public class TicketRepository{
     // method to add a ticket to the database
-    public void addTicket(String title, String description, String password)throws SQLException{
+    public int addTicket(String title, String description, String password)throws SQLException{
         // SQL query to insert a new ticket into the database 
-        String sql = "INSERT INTO tickets (title, description) VALUES(?, ?)";
+        String sql = "INSERT INTO tickets (title, description) VALUES(?, ?) RETURNING id";
+        int id;
 
         // try-with-resources statement
         // Automatically closes the resources declared inside the parentheses when the try block finishes
@@ -27,8 +28,18 @@ public class TicketRepository{
           
             // Inserting the ticket into the database 
             // rowsAffected stores the number of database rows affected by statement.executeUpdate command
-            int rowsAffected = statement.executeUpdate();
+            // int rowsAffected = statement.executeUpdate();
+
+            try(ResultSet resultSet = statement.executeQuery()){
+                if(resultSet.next()){
+                    id = resultSet.getInt("id");
+                } else{
+                    return -1;
+                }
+                
+            }
         }
+        return id;
     }
     // Retrieves all tickets from PostgreSQL and returns them as an ArrayList
     public ArrayList<Ticket> viewAllTickets(String password)throws SQLException{
@@ -171,4 +182,34 @@ public class TicketRepository{
             }
        
     } 
+
+    public int countAllTickets(String password)throws SQLException{
+        int count;
+        String sql = "SELECT COUNT(*) FROM tickets";
+        try(Connection connection = DatabaseConnection.getConnection(password);
+            PreparedStatement statement = connection.prepareStatement(sql);
+            ResultSet resultSet = statement.executeQuery() )
+            {
+                resultSet.next();
+                count = resultSet.getInt(1);
+                return count;     
+            }
+
+       
+    }
+
+    public int countTicketsByStatus(String status, String password)throws SQLException{
+        int statusCount;
+        String sql = "SELECT COUNT(*) FROM tickets WHERE status = ?";
+        try(Connection connection = DatabaseConnection.getConnection(password);
+            PreparedStatement statement = connection.prepareStatement(sql)){
+                statement.setString(1,status);
+                try(ResultSet resultSet = statement.executeQuery()){
+                    resultSet.next();
+                    statusCount = resultSet.getInt(1);
+                }
+            }
+            return statusCount;
+
+    }
 }
