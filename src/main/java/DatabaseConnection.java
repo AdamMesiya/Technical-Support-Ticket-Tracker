@@ -35,4 +35,10 @@ public class DatabaseConnection{
         // return the open connection
         return connection; 
     }
+
+    public static Connection getConnection(String url,String password)throws SQLException{
+        
+        Connection connection = DriverManager.getConnection(url,USER,password);
+        return connection;
+    }
 }

@@ -12,7 +12,7 @@ private ArrayList<Integer> createdTicketIds;
 
 @BeforeEach 
 void setUp(){
-    repository = new TicketRepository();
+    repository = new TicketRepository("jdbc:postgresql://localhost:5432/techsupporttracker_test");
     password = System.getenv("DB_PASSWORD");
     createdTicketIds = new ArrayList<>();
 }

@@ -5,6 +5,15 @@ import java.sql.ResultSet;
 import java.util.ArrayList;
 
 public class TicketRepository{
+    private final String url;
+
+    public TicketRepository(){
+        url = "jdbc:postgresql://localhost:5432/techsupporttracker";
+    }
+
+    public TicketRepository(String url){
+        this.url = url;
+    }
     // method to add a ticket to the database
     public int addTicket(String title, String description, String password)throws SQLException{
         // SQL query to insert a new ticket into the database 
@@ -14,7 +23,7 @@ public class TicketRepository{
         // try-with-resources statement
         // Automatically closes the resources declared inside the parentheses when the try block finishes
         // Attempts to open a connection between the Java application and the database
-        try(Connection connection = DatabaseConnection.getConnection(password); 
+        try(Connection connection = DatabaseConnection.getConnection(url,password); 
             // connection - the open PostgreSQL connection
             // prepares the SQL statement for execution
             PreparedStatement statement = connection.prepareStatement(sql)){
@@ -27,8 +36,7 @@ public class TicketRepository{
 
           
             // Inserting the ticket into the database 
-            // rowsAffected stores the number of database rows affected by statement.executeUpdate command
-            // int rowsAffected = statement.executeUpdate();
+            
 
             try(ResultSet resultSet = statement.executeQuery()){
                 if(resultSet.next()){
@@ -46,7 +54,7 @@ public class TicketRepository{
         String sql = "SELECT * FROM tickets ORDER BY id";
         ArrayList <Ticket> ticketList = new ArrayList<>();
          // Attempts to open a connection between the Java application and the database
-        try(Connection connection = DatabaseConnection.getConnection(password);
+        try(Connection connection = DatabaseConnection.getConnection(url,password);
             // prepares the SQL statement for execution
             PreparedStatement statement = connection.prepareStatement(sql);
             // Stores the results returned by the SQL query
@@ -75,7 +83,7 @@ public class TicketRepository{
     public Ticket findTicketById(int id,String password) throws SQLException{
         String sql = "SELECT * FROM tickets WHERE id = ?";
          // Attempts to open a connection between the Java application and the database
-        try(Connection connection = DatabaseConnection.getConnection(password);
+        try(Connection connection = DatabaseConnection.getConnection(url,password);
             // prepares the SQL statement for execution
             PreparedStatement statement = connection.prepareStatement(sql)){
 
@@ -105,7 +113,7 @@ public class TicketRepository{
     public boolean updateTicketStatus(int id, String newStatus, String password) throws SQLException{
         String sql = "UPDATE tickets SET status = ? WHERE id = ?";
          // Attempts to open a connection between the Java application and the database
-        try(Connection connection = DatabaseConnection.getConnection(password);
+        try(Connection connection = DatabaseConnection.getConnection(url,password);
             // prepares the SQL statement for execution
             PreparedStatement statement = connection.prepareStatement(sql)){
                 statement.setString(1,newStatus);
@@ -124,7 +132,7 @@ public class TicketRepository{
     public boolean deleteTicket(int id, String password) throws SQLException{
         String sql = "DELETE FROM tickets WHERE id = ?";
          // Attempts to open a connection between the Java application and the database
-        try(Connection connection = DatabaseConnection.getConnection(password);
+        try(Connection connection = DatabaseConnection.getConnection(url,password);
             // prepares the SQL statement for execution
             PreparedStatement statement = connection.prepareStatement(sql)){
                 statement.setInt(1,id);
@@ -143,7 +151,7 @@ public class TicketRepository{
         String sql = "SELECT * FROM tickets WHERE title ILIKE ? ORDER BY id";
         ArrayList<Ticket> ticketsFoundList = new ArrayList<>();
 
-        try(Connection connection = DatabaseConnection.getConnection(password);
+        try(Connection connection = DatabaseConnection.getConnection(url,password);
             PreparedStatement statement = connection.prepareStatement(sql)){
                 statement.setString(1,"%" + keyword + "%");
                 try(ResultSet resultSet = statement.executeQuery()){
@@ -165,7 +173,7 @@ public class TicketRepository{
     public ArrayList<Ticket> searchTicketsByStatus(String searchStatus, String password)throws SQLException{
         String sql = "SELECT * FROM tickets WHERE status = ? ORDER BY id";
         ArrayList<Ticket> statusTicketsFoundList = new ArrayList<>();
-        try(Connection connection = DatabaseConnection.getConnection(password);
+        try(Connection connection = DatabaseConnection.getConnection(url,password);
             PreparedStatement statement = connection.prepareStatement(sql)){
                 statement.setString(1, searchStatus);
                 try(ResultSet resultSet = statement.executeQuery()){
@@ -186,7 +194,7 @@ public class TicketRepository{
     public int countAllTickets(String password)throws SQLException{
         int count;
         String sql = "SELECT COUNT(*) FROM tickets";
-        try(Connection connection = DatabaseConnection.getConnection(password);
+        try(Connection connection = DatabaseConnection.getConnection(url,password);
             PreparedStatement statement = connection.prepareStatement(sql);
             ResultSet resultSet = statement.executeQuery() )
             {
@@ -201,7 +209,7 @@ public class TicketRepository{
     public int countTicketsByStatus(String status, String password)throws SQLException{
         int statusCount;
         String sql = "SELECT COUNT(*) FROM tickets WHERE status = ?";
-        try(Connection connection = DatabaseConnection.getConnection(password);
+        try(Connection connection = DatabaseConnection.getConnection(url,password);
             PreparedStatement statement = connection.prepareStatement(sql)){
                 statement.setString(1,status);
                 try(ResultSet resultSet = statement.executeQuery()){
